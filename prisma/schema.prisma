@@ -1,0 +1,92 @@
+// Prime Top Up data model.
+// Local development uses SQLite; production should use PostgreSQL
+// (change provider below and re-run `prisma db push` / migrate).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A sellable top-up pack. Rows come from the operator's real price list CSV.
+// `priceBdt` and `costBdt` are stored in poisha (integer) to avoid float drift.
+model Pack {
+  id            String   @id
+  game          String   @default("free_fire")
+  label         String
+  diamonds      Int
+  bonusDiamonds Int      @default(0)
+  pricePoisha   Int
+  costPoisha    Int?
+  currency      String   @default("BDT")
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  orders        Order[]
+}
+
+// Order lifecycle. Money-related transitions are only allowed through the
+// verified-payment path; see src/lib/order-state.ts.
+model Order {
+  id             String        @id
+  tranId         String        @unique
+  packId         String
+  pack           Pack          @relation(fields: [packId], references: [id])
+  playerUid      String
+  playerRegion   String
+  contactPhone   String
+  contactEmail   String
+  amountPoisha   Int
+  currency       String        @default("BDT")
+  status         String        @default("created")
+  provider       String?
+  providerEnv    String?
+  providerTxnId  String?
+  providerValId  String?
+  paidAt         DateTime?
+  fulfilledAt    DateTime?
+  fulfilRef      String?
+  failureReason  String?
+  riskLevel      String?
+  ageConfirmed   Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  events         OrderEvent[]
+  paymentAttempts PaymentAttempt[]
+
+  @@index([status])
+  @@index([playerUid])
+}
+
+// Append-only audit trail. Never updated or deleted by application code.
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  kind      String
+  detail    String
+  actor     String   @default("system")
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+// Raw gateway interactions, kept for reconciliation and dispute handling.
+// Secrets are never stored here.
+model PaymentAttempt {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id])
+  provider     String
+  env          String
+  direction    String
+  payloadJson  String
+  verified     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([orderId])
+}
