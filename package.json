@@ -1,0 +1,40 @@
+{
+  "name": "prime-top-up",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prime Top Up — digital game top-up storefront for Bangladesh (Free Fire). Real gateway integrations, fail-closed by default.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:push": "prisma db push",
+    "db:seed": "node --env-file=.env --import tsx prisma/seed.ts",
+    "catalog:import": "node --env-file=.env --import tsx scripts/import-catalog.ts",
+    "verify:sandbox": "node --env-file=.env --import tsx scripts/verify-sandbox.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "prisma": "^6.1.0",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
